@@ -7,6 +7,24 @@
 > 状态：M0–M3 主要能力已验证。Windows 出 nsis/msi，Android 出签名 APK（默认只编 arm64）；
 > 产物页可直接 `adb install -r`，没插手机时勾选「装到虚拟机」自动启动 AVD 并安装。
 
+## 和 Pake 的关系
+
+仓库简介里的 **`Ake = Pake--`** 说的是定位：同样基于 Tauri 2，Ake 做的是 Pake 的减法——只保留“出包”这一段。
+
+一句话区分：**Pake 把网页变成桌面应用；Ake 把已经构建好的前端目录变成安装包。**
+
+| | [Pake](https://github.com/tw93/Pake) | Ake |
+| --- | --- | --- |
+| 输入 | 一个网址（或内置的热门站点） | 本地已构建的前端目录（含 `index.html`） |
+| 产物 | 轻量桌面应用，macOS / Windows / Linux | Windows 安装包（nsis）＋ Android 签名 APK/AAB |
+| 构建位置 | 本地 CLI，也可交给 CI | 全本地：不要 GitHub Token，不推 Actions |
+| 额外能力 | URL 抓取、多端适配、热门应用打包 | 构建门禁、失败诊断、构建历史、`adb` 装机、桌面化修饰开关 |
+| 适合谁 | 想“给个网址就得到客户端” | 手上已经有 `dist/`，要安装包和手机包 |
+
+Pake 在这个方向上做得更早、更完整；如果你要的是“网页一键变桌面应用”，直接用它更合适 ——
+👉 **[tw93/Pake](https://github.com/tw93/Pake)**（友情链接）。
+Ake 只补它没覆盖的那半段：把已经构建好的前端做成可分发、可安装、可回滚（历史＋日志）的包。
+
 ## 它解决什么
 
 PakePlus 那条路要注册 GitHub Token、把构建推到 Actions 跑。Ake 把这一步拿回本地：
