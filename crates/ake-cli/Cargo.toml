@@ -1,0 +1,15 @@
+[package]
+name = "ake-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Ake 命令行：doctor / build，无 GUI 也可完整跑通"
+
+[[bin]]
+name = "ake"
+path = "src/main.rs"
+
+[dependencies]
+ake-core = { path = "../ake-core" }
+anyhow = { workspace = true }
+serde_json = { workspace = true }

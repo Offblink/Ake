@@ -1,0 +1,9 @@
+/target
+**/target
+node_modules
+/dist
+ui/dist
+/src-tauri/gen
+*.log
+.idea
+.vscode

@@ -1,0 +1,21 @@
+{
+  "id": "hello",
+  "name": "Hello Ake",
+  "identifier": "com.ake.hello",
+  "version": "0.1.0",
+  "sourceDir": "C:/Users/37549/Desktop/Vibe Coding/useful/Ake/examples/hello/dist",
+  "iconSource": "C:/Users/37549/Desktop/Vibe Coding/useful/Ake/examples/hello/icon.png",
+  "window": {
+    "width": 900,
+    "height": 640,
+    "resizable": true,
+    "decorations": true,
+    "transparent": false
+  },
+  "capabilities": ["core:default"],
+  "singleInstance": true,
+  "artifactDir": "C:/Users/37549/Desktop/ake-out",
+  "targets": {
+    "android": { "output": "apk" }
+  }
+}

@@ -1,0 +1,20 @@
+[package]
+name = "ake-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Ake 打包引擎：项目模型、工作区、tauri.conf 生成、工具链体检、子进程构建"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+] }

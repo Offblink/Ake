@@ -1,0 +1,253 @@
+@import 'tailwindcss';
+
+/* ============================================================
+   设计令牌 —— 与 Gasp-Design / MonaHub 同一视觉基线
+   暗色为基准；:root[data-theme="light"] 覆盖令牌。
+   组件里不许写死颜色，派生色用 color-mix()。
+   ============================================================ */
+
+:root {
+  --bg: #06060a;
+  --bg-soft: #0a0a14;
+  --card: #0d0d1a;
+  --card-2: #101020;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
+
+  --fg: #e6e7ee;
+  --fg-dim: #9aa0b4;
+  --fg-mute: #5d6376;
+
+  --green: #4ade80;
+  --blue: #60a5fa;
+  --violet: #a78bfa;
+  --pink: #f472b6;
+  --danger: #fb7185;
+  --warn: #fbbf24;
+
+  --grad: linear-gradient(135deg, #4ade80 0%, #60a5fa 52%, #a78bfa 100%);
+  --grad-soft: linear-gradient(
+    135deg,
+    rgba(74, 222, 128, 0.16),
+    rgba(96, 165, 250, 0.16),
+    rgba(167, 139, 250, 0.16)
+  );
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-lg: 24px;
+
+  --font: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  --mono: ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, monospace;
+
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --topbar-bg: rgba(6, 6, 10, 0.78);
+  --glass-bg: rgba(13, 13, 26, 0.72);
+  --overlay-bg: rgba(3, 3, 6, 0.66);
+
+  /* 控制台在浅色主题下也保持深色：等宽日志长时间盯白底刺眼。 */
+  --console-bg: #0b0b14;
+  --console-fg: #c9cee0;
+
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #f6f7f9;
+  --bg-soft: #eef0f4;
+  --card: #ffffff;
+  --card-2: #f2f4f7;
+  --border: #e4e7ec;
+  --border-strong: #cfd4db;
+
+  --fg: #1b1d22;
+  --fg-dim: #5b6472;
+  --fg-mute: #8a929f;
+
+  --green: #15803d;
+  --blue: #2563eb;
+  --violet: #7c3aed;
+  --pink: #db2777;
+  --danger: #dc2626;
+  --warn: #b45309;
+
+  --grad: linear-gradient(135deg, #15803d 0%, #2563eb 52%, #7c3aed 100%);
+  --grad-soft: linear-gradient(
+    135deg,
+    rgba(21, 128, 61, 0.1),
+    rgba(37, 99, 235, 0.1),
+    rgba(124, 58, 237, 0.1)
+  );
+
+  --shadow: 0 18px 50px rgba(15, 23, 42, 0.1);
+  --topbar-bg: rgba(246, 247, 249, 0.86);
+  --glass-bg: rgba(255, 255, 255, 0.8);
+  --overlay-bg: rgba(15, 23, 42, 0.35);
+
+  --console-bg: #1a1d24;
+  --console-fg: #d5dae8;
+
+  color-scheme: light;
+}
+
+/* 主题切换的瞬时过渡，避免逐元素 transition 造成的卡顿 */
+html.theme-transition,
+html.theme-transition * {
+  transition:
+    background-color 200ms var(--ease),
+    color 200ms var(--ease),
+    border-color 200ms var(--ease) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transition,
+  html.theme-transition * {
+    transition: none !important;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--green) 35%, transparent);
+}
+
+/* ============================================================
+   原生控件一律重画：WebView2 的默认滚动条/复选框/数字箭头
+   在深色面板上非常出戏。
+   ============================================================ */
+
+/* 只用 ::-webkit-scrollbar 自绘。**不要**同时写 scrollbar-width/scrollbar-color：
+   那会让 Chromium 切回 Fluent 原生滚动条（带上下箭头按钮），压掉下面的样式。 */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* 不藏这个就会出现系统箭头按钮，整条滚动条一眼原生 */
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-thumb {
+  /* border + content-box 让滑块比轨道窄，贴着内容不顶边 */
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+  background-color: color-mix(in srgb, var(--fg-mute) 55%, transparent);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--fg-mute) 85%, transparent);
+}
+
+input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+textarea {
+  /* 原生右下角拉伸把手同样是系统皮 */
+  resize: none;
+}
+
+input[type='checkbox'] {
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--bg-soft);
+  cursor: pointer;
+  transition:
+    background 120ms var(--ease),
+    border-color 120ms var(--ease);
+}
+
+input[type='checkbox']::after {
+  content: '';
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid var(--bg);
+  border-bottom: 2px solid var(--bg);
+  transform: rotate(-45deg) scale(0);
+  transition: transform 120ms var(--ease);
+}
+
+input[type='checkbox']:checked {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+input[type='checkbox']:checked::after {
+  transform: rotate(-45deg) scale(1);
+}
+
+/* 默认焦点框是 Chromium 的黑描边，按钮上尤其显眼 */
+button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--green) 60%, transparent);
+  outline-offset: 2px;
+}
+
+input:focus,
+textarea:focus {
+  outline: none;
+}

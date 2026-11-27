@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN" data-theme-mode="system">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ake</title>
+    <script>
+      // 首屏防闪：在 bundle 加载前落定主题属性（同 MonaHub 的做法）。
+      (function () {
+        try {
+          var saved = localStorage.getItem('ake:theme');
+          var mode = saved === 'light' || saved === 'dark' ? saved : 'system';
+          var light =
+            mode === 'light' ||
+            (mode === 'system' &&
+              window.matchMedia('(prefers-color-scheme: light)').matches);
+          document.documentElement.dataset.themeMode = mode;
+          if (light) document.documentElement.setAttribute('data-theme', 'light');
+        } catch (ignore) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
