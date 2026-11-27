@@ -304,7 +304,7 @@
 
 <div class="app">
   <header class="titlebar" data-tauri-drag-region>
-    <span class="logo sm" data-tauri-drag-region></span>
+    <img class="logo sm" src="/ake-icon.png" alt="" data-tauri-drag-region />
     <span class="tname" data-tauri-drag-region>Ake</span>
     <div class="winbtns">
       <button class="winbtn" title="最小化" onclick={() => winAction('min')} aria-label="最小化">
@@ -776,10 +776,15 @@
     user-select: none;
   }
 
+  /* 标题栏用真实应用图标（ui/public/ake-icon.png，由 src-tauri/icons 缩出），
+     不再画纯色渐变块；透明圆角直接透出标题栏底色。 */
   .titlebar .logo.sm {
-    width: 14px;
-    height: 14px;
+    width: 15px;
+    height: 15px;
+    flex: none;
+    display: block;
     border-radius: 4px;
+    background: none;
     opacity: 1;
   }
 

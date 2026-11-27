@@ -486,6 +486,7 @@ mtime 必须晚于源文件。
 | 图标坑 1 | 只替换 `icons/*` 不碰 `build.rs` 时，`tauri-build` 的资源步骤不重跑，**exe 里仍是旧图标**（PE 里 256 帧 9865 B = 旧 @2x）。`touch src-tauri/build.rs` 后重建 → 23682 B，与新 @2x 一致 |
 | 图标坑 2 | NSIS 安装器图标默认是 NSIS 自带图标；要在 `tauri.windows.conf.json` 显式写 `bundle.windows.nsis.installerIcon = "icons/icon.ico"`，否则 setup.exe 图标不变 |
 | 图标验收 | PE 资源 RT_ICON 六帧尺寸 16/24/32/48/64/256；`ExtractAssociatedIcon` 导出 32px 与新图一致；静默安装后的 `ake-app.exe` 同样 |
+| 标题栏品牌 | 自绘标题栏左侧不再是纯色渐变块，改用真实图标（`ui/public/ake-icon.png`，64px 由 `src-tauri/icons/icon.png` 缩出）；CDP 实测 `naturalWidth=64`、显示 15px、透明圆角透出标题栏底色 |
 | 历史删除 | 每条末尾「×」→「确认」（3 秒内再点才删，超时自动撤销），记录 json 与同名 log 一起删；core `history::remove` 幂等（不存在返回 0），单测覆盖 |
 | 删除验收 | CDP 实跑：6 行 → 第一次点击变「确认」文件仍在 → 3.4s 自动回到「×」→ 两次点击后行数 6→5、合成记录的 json/log 均消失、其余 5 条完好 |
 
