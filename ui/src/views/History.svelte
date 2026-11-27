@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { listBuilds, revealPath, type BuildRecord, type Project } from '../lib/ipc';
+  import { onDestroy, onMount } from 'svelte';
+  import { deleteBuild, listBuilds, revealPath, type BuildRecord, type Project } from '../lib/ipc';
   import { isTauri } from '../lib/mock';
 
   let { project, onbuild }: { project: Project; onbuild: (t: 'windows' | 'android') => void } = $props();
@@ -9,6 +9,13 @@
   let loading = $state(false);
   let error = $state('');
   let openErr = $state('');
+
+  // 一次点击先「确认」，3 秒内再点才真删——和删除项目同一套交互。
+  let pendingDelete = $state<string | null>(null);
+  let deleteTimer: ReturnType<typeof setTimeout> | undefined;
+  const rowKey = (r: BuildRecord) => `${r.target}-${r.started}`;
+
+  onDestroy(() => clearTimeout(deleteTimer));
 
   // 读日志目录很便宜，切页时重读一次即可（不缓存，避免看到过期历史）。
   async function load() {
@@ -44,6 +51,26 @@
       await revealPath(path);
     } catch (e) {
       openErr = String(e);
+    }
+  }
+
+  async function remove(r: BuildRecord) {
+    const key = rowKey(r);
+    if (pendingDelete !== key) {
+      pendingDelete = key;
+      clearTimeout(deleteTimer);
+      deleteTimer = setTimeout(() => (pendingDelete = null), 3000);
+      return;
+    }
+    pendingDelete = null;
+    clearTimeout(deleteTimer);
+    if (!isTauri()) return;
+    error = '';
+    try {
+      await deleteBuild(project, r.target, r.started);
+      rows = rows.filter((x) => rowKey(x) !== key);
+    } catch (e) {
+      error = `删除失败：${String(e)}`;
     }
   }
 </script>
@@ -106,6 +133,16 @@
           {#if r.dir}
             <button class="mini" onclick={() => open(r.dir)}>构建目录</button>
           {/if}
+          <button
+            class="mini kill"
+            class:armed={pendingDelete === rowKey(r)}
+            title={pendingDelete === rowKey(r)
+              ? '再点一次确认删除（记录与日志一起删）'
+              : '删除这条历史'}
+            onclick={() => remove(r)}
+          >
+            {pendingDelete === rowKey(r) ? '确认' : '×'}
+          </button>
         </div>
       </li>
     {/each}
@@ -290,6 +327,25 @@
   .mini:hover {
     border-color: var(--border-strong);
     color: var(--fg);
+  }
+
+  .kill {
+    min-width: 26px;
+    padding: 4px 8px;
+    border-color: transparent;
+    color: var(--fg-mute);
+  }
+
+  .kill:hover {
+    color: var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  }
+
+  .kill.armed {
+    padding: 4px 10px;
+    color: var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
   }
 
   .mono {

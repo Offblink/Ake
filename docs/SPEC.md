@@ -450,7 +450,7 @@ mtime 必须晚于源文件。
 | --- | --- |
 | 数据根 | 数据从安装目录 `%LOCALAPPDATA%\Ake` 收到 `%LOCALAPPDATA%\Ake\data`（`paths.rs`）；首次启动把 `toolchain/cache/builds/logs/keystores/settings.json` 同卷 `rename` 进来，**目标已存在就跳过**（幂等，迁移到一半崩过也不会覆盖）。程序文件不动 |
 | 构建历史 | `history.rs`：每次构建落 `<target>-<started>.json`（目标/开始时间/耗时/退出码/工作区/产物/日志路径）与同名 `.log`；构建阶段抛错（含取消、前端命令失败）记 `code: -1`。`prune` 按 `logKeep` 同时删 json+log，孤儿日志只清比最老记录还旧的。实测 5 条：`457.4s / 274.4s / 186.3s` 三次成功（数据根迁移后首次全量、之后增量），`退出码 1`（取消）、`未完成（无退出码）`（前端命令失败）各一条 |
-| 历史视图 | 新增「历史」页：时间/目标/耗时/退出码/产物数，逐条「日志」「构建目录」，空态直接给两个构建按钮 |
+| 历史视图 | 新增「历史」页：时间/目标/耗时/退出码/产物数，逐条「日志」「构建目录」，空态直接给两个构建按钮；每条末尾「×」→「确认」（3 秒内再点）删除，记录与同名日志一起删，交互与删除项目一致 |
 | 快捷键 | `Ctrl+B` 构建、`Ctrl+L` 清屏、`Esc` 收抽屉、`Ctrl+1..5` 切配置/目标/产物/历史/体检；焦点在输入框/文本域时不劫持 |
 | 单实例 | `tauri-plugin-single-instance`（最先注册）：第二次启动只 `show`+`unminimize`+`set_focus` 已有窗口。实测再启动一次后 `ake-app` 进程数仍为 1 |
 | Android 环境自探测 | `build_env` 改用 `doctor::java_home()/android_home()/ndk_home()` 补齐环境变量；新增 `ndk_home()` 取 `ndk/` 下版本号最大者；`JAVA_HOME` 没配时扫 `Program Files\Java`、`Eclipse Adoptium`、`Android Studio\jbr` |
@@ -475,6 +475,19 @@ mtime 必须晚于源文件。
 | 死镜像实测 | settings 指向 `https://no-such-mirror.invalid/…`：**2.27s** 退出（此前要等 cargo 重试到 ~60s），报 `no-such-mirror.invalid:443 连不上：不知道这样的主机 (os error 11001)`，历史记一条 `code:-1` |
 | 正常构建实测 | CLI 首次全量 `290.4s`（壳/环境与上次 GUI 构建的 CARGO_HOME 不同 → 指纹失效），第二次 `21.8s` 增量；把项目 `artifactDir` 置空后，产物复制到 settings 的 `C:/tmp/scratch/ake/cli-artifact`，退出码 0 |
 | 单测 | core **43 过 / 2 ignored**（新增 net 3 条、job 1 条）；`ake-app` 通过；`cargo check -p ake-app -p ake-cli` 通过 |
+
+---
+
+### 9.8 图标重设计与历史逐条删除（2026-11-27，本机）
+
+| 检查 | 结果 |
+| --- | --- |
+| 图标 | 深色圆角 tile + 绿色描边 + 蓝紫渐变 A + 绿色封条（封条兼作横杠，尾部一枚深色标签）。1024 源图留在 `src-tauri/icons/icon.png`；`cargo-tauri icon` 生成 32/128/256 + `icon.ico`(16/24/32/48/64/256) + `icon.icns` |
+| 图标坑 1 | 只替换 `icons/*` 不碰 `build.rs` 时，`tauri-build` 的资源步骤不重跑，**exe 里仍是旧图标**（PE 里 256 帧 9865 B = 旧 @2x）。`touch src-tauri/build.rs` 后重建 → 23682 B，与新 @2x 一致 |
+| 图标坑 2 | NSIS 安装器图标默认是 NSIS 自带图标；要在 `tauri.windows.conf.json` 显式写 `bundle.windows.nsis.installerIcon = "icons/icon.ico"`，否则 setup.exe 图标不变 |
+| 图标验收 | PE 资源 RT_ICON 六帧尺寸 16/24/32/48/64/256；`ExtractAssociatedIcon` 导出 32px 与新图一致；静默安装后的 `ake-app.exe` 同样 |
+| 历史删除 | 每条末尾「×」→「确认」（3 秒内再点才删，超时自动撤销），记录 json 与同名 log 一起删；core `history::remove` 幂等（不存在返回 0），单测覆盖 |
+| 删除验收 | CDP 实跑：6 行 → 第一次点击变「确认」文件仍在 → 3.4s 自动回到「×」→ 两次点击后行数 6→5、合成记录的 json/log 均消失、其余 5 条完好 |
 
 ---
 

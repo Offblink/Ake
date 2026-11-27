@@ -200,6 +200,14 @@ pub fn list_builds(project: Project, limit: Option<usize>) -> Vec<BuildRecord> {
     ake_core::history::list(data_dir().as_path(), &project.crate_slug(), limit.unwrap_or(50))
 }
 
+/// 删除一条构建历史：记录 json 与同名日志一起删（条目不存在也算成功）。
+#[tauri::command]
+pub fn delete_build(project: Project, target: String, started: u64) -> Result<(), String> {
+    ake_core::history::remove(&data_dir(), &project.crate_slug(), &target, started)
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 pub fn cancel_build(state: State<'_, AppState>) -> Result<(), String> {
     if let Some(c) = state.canceller.lock().map_err(|e| e.to_string())?.as_ref() {

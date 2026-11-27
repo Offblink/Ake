@@ -40,6 +40,7 @@ pub fn run() {
             commands::app_info,
             commands::build_gates,
             commands::list_builds,
+            commands::delete_build,
             commands::list_artifacts,
             commands::reveal_path,
             commands::adb_devices,

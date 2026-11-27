@@ -75,6 +75,23 @@ pub fn list(data: &Path, slug: &str, limit: usize) -> Vec<BuildRecord> {
     recs.into_iter().take(limit).map(|(_, r)| r).collect()
 }
 
+/// 删除一条记录与同名日志。记录不存在也算成功（幂等）；返回实际删掉的文件数。
+pub fn remove(data: &Path, slug: &str, target: &str, started: u64) -> std::io::Result<usize> {
+    let dir = project_dir(data, slug);
+    let mut removed = 0;
+    for path in [
+        record_path(data, slug, target, started),
+        dir.join(format!("{target}-{started}.log")),
+    ] {
+        match fs::remove_file(path) {
+            Ok(()) => removed += 1,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(removed)
+}
+
 /// 只保留最近 `keep` 条（按 started 倒序），json 与 log 一起删。
 pub fn prune(data: &Path, slug: &str, keep: usize) {
     let dir = project_dir(data, slug);
@@ -189,6 +206,26 @@ mod tests {
 
         // 不同项目互不影响。
         assert!(list(&data, "other", 10).is_empty());
+        let _ = fs::remove_dir_all(&data);
+    }
+
+    #[test]
+    fn removes_record_and_log_pair() {
+        let data = std::env::temp_dir().join(format!("ake-history-del-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&data);
+        for i in 1..=2u64 {
+            save(&data, "demo", &rec("windows", 2000 + i, 0)).unwrap();
+            fs::write(log_path(&data, "demo", "windows", 2000 + i), b"log").unwrap();
+        }
+
+        assert_eq!(remove(&data, "demo", "windows", 2002).unwrap(), 2);
+        assert!(!record_path(&data, "demo", "windows", 2002).exists());
+        assert!(!log_path(&data, "demo", "windows", 2002).exists());
+        assert_eq!(list(&data, "demo", 10).len(), 1);
+
+        // 重复删 / 删不存在的：幂等，不报错。
+        assert_eq!(remove(&data, "demo", "windows", 2002).unwrap(), 0);
+        assert_eq!(remove(&data, "demo", "windows", 9999).unwrap(), 0);
         let _ = fs::remove_dir_all(&data);
     }
 

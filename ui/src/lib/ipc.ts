@@ -159,6 +159,15 @@ export async function listBuilds(project: Project, limit = 50): Promise<BuildRec
   return invoke<BuildRecord[]>('list_builds', { project, limit });
 }
 
+/** 删除一条构建历史（记录与同名日志一起删）。 */
+export async function deleteBuild(
+  project: Project,
+  target: string,
+  started: number,
+): Promise<void> {
+  await invoke('delete_build', { project, target, started });
+}
+
 export interface Gates {
   windows: Check[];
   android: Check[];
